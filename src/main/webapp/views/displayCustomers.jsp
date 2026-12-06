@@ -60,14 +60,14 @@
 				<c:forEach var="customer" items="${customers }">
 				<tr>
 					<td>
-						${customer.username}
+						<c:out value='${customer.username}'/>
 					</td>
 					<td>
-					    ${customer.email}
+					    <c:out value='${customer.email}'/>
 						
 					</td>
 					<td>
-					    ${customer.address}
+					    <c:out value='${customer.address}'/>
 						
 				    </td>
 					</tr>
