@@ -1,3 +1,18 @@
+# Render + Aiven PostgreSQL staging (preferred)
+
+Use the free plans only if your account confirms eligibility. Do not enable paid resources. Keep staging private until the outdated Spring Boot framework and remaining security issues are addressed.
+
+1. Create a free Aiven PostgreSQL service and database (defaultdb is fine). Obtain host, port, database, user, password and CA certificate from its connection information.
+2. Connect this repository to Render as a Docker web service, free plan, branch fix/stage-1-war-build, manual deploy. The render.yaml Blueprint is optional; it declares the same settings. Do not generate a public demo until security review.
+3. Set DB_DRIVER=org.postgresql.Driver, DB_DIALECT=org.hibernate.dialect.PostgreSQL10Dialect, DB_URL=jdbc:postgresql://HOST:PORT/DATABASE?sslmode=require, DB_USERNAME and DB_PASSWORD from Aiven. The URL uses TLS encryption; for production use sslmode=verify-full with the provider CA installed securely and sslrootcert pointing to it. Never commit credentials. Use a dedicated database user with appropriate schema permissions.
+4. Set DB_POOL_MAX_SIZE=3, DB_POOL_MIN_IDLE=0, JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=50.0, SERVER_FORWARD_HEADERS_STRATEGY=framework, SERVER_SERVLET_SESSION_COOKIE_SECURE=true and SERVER_SERVLET_SESSION_COOKIE_SAME_SITE=lax. Render supplies PORT. Hibernate update creates tables in a fresh database; use managed migrations for production.
+5. Do not run basedata.sql on PostgreSQL: it is MySQL-specific. Register a synthetic account, promote it through a trusted database operator if needed, and create sample categories/products in the admin UI. No existing MySQL records are transferred by this change.
+6. Verify logs, memory, TLS, /login, registration, admin access, cart and logout. Free service cold starts and database inactivity policies apply. Checkout is review-only. Session carts are not persistent.
+
+Local MySQL remains the default; use docker compose up --build -d as before. To use PostgreSQL locally set the same driver/dialect variables and a local JDBC URL. CI verifies both engines. No live cloud deployment has been performed.
+
+## Previous Railway alternative
+
 # Railway staging deployment
 
 The verified Docker image is suitable for staging, not yet production. Do not enable public access until the outstanding framework and security review is complete.
