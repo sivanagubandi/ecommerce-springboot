@@ -121,7 +121,7 @@
 							<!-- Button trigger modal -->
 							<button type="button" class="btn btn-warning" data-toggle="modal"
 								data-target="#exampleModalCenter2"
-								onclick="document.getElementById('categoryname').value =  '<c:out value='${category.name}'/>'; document.getElementById('categoryid').value =  '${category.id}'; ">Update
+								data-category-name="<c:out value='${category.name}'/>" data-category-id="${category.id}" onclick="document.getElementById('categoryname').value = this.dataset.categoryName; document.getElementById('categoryid').value = this.dataset.categoryId;">Update
 							</button>
 
 							<!-- Modal -->
