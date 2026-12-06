@@ -40,7 +40,7 @@
                 <label for="Address">Address</label>
                 <textarea class="form-control form-control-lg" rows="3" placeholder="Enter Your Address" name="address"></textarea>
             </div>
-<span style="margin-top: 10px">Already have an account <a class="linkControl" href="/">Login here</a></span> <br><br>
+<span style="margin-top: 10px">Already have an account <a class="linkControl" href="/login">Login here</a></span> <br><br>
             <input type="submit" value="Register" class="btn btn-primary btn-block"><br>
             <br><h3 style="color:red;">${msg}</h3>
             <br>
