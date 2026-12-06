@@ -113,6 +113,8 @@ jobs:
   postgres-container:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      DB_PASSWORD: ci-db-only
     steps:
       - uses: actions/checkout@v4
         with:
@@ -150,10 +152,11 @@ jobs:
         with:
           name: dependency-tree
           path: dependency-tree.txt
+      - run: mvn -B -ntp package -DskipTests
       - uses: aquasecurity/trivy-action@0.33.1
         with:
           scan-type: fs
-          scan-ref: .
+          scan-ref: target/JtSpringProject-0.0.1-SNAPSHOT.war
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: '1'
