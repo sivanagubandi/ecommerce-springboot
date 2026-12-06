@@ -27,7 +27,7 @@ public class userService {
 
 	public User addUser(User user) {
 		try {
-			if (user.getPassword() != null && !isPasswordEncoded(user.getPassword())) {
+			if (user.getPassword() != null) {
 				user.setPassword(passwordEncoder.encode(user.getPassword()));
 			}
 			return this.userDao.saveUser(user);
@@ -41,38 +41,30 @@ public class userService {
 	}
 
 	public User getUserByUsername(String username) {
-		User user = userDao.getUserByUsername(username);
-		if (user != null && user.getPassword() != null && !isPasswordEncoded(user.getPassword())) {
-			// Migrate legacy plain-text passwords to BCrypt when the user is loaded.
-			user.setPassword(passwordEncoder.encode(user.getPassword()));
-			userDao.saveUser(user);
-		}
-		return user;
+		return userDao.getUserByUsername(username);
 	}
 
 	public User getUserById(int id) {
 		return this.userDao.getUserById(id);
 	}
 
-	public User updateUserProfile(int userId, String username, String email, String password, String address) {
-		User existingUser = this.userDao.getUserById(userId);
+	public User updateUserProfile(String authenticatedUsername, String username, String email, String password, String address) {
+		User existingUser = this.userDao.getUserByUsername(authenticatedUsername);
 		if (existingUser == null) {
 			return null;
 		}
 
-		existingUser.setUsername(username);
+		if (!existingUser.getUsername().equals(username)) {
+			throw new IllegalArgumentException("Username cannot be changed.");
+		}
 		existingUser.setEmail(email);
 		existingUser.setAddress(address);
 
 		if (password != null && !password.trim().isEmpty()) {
-			existingUser.setPassword(isPasswordEncoded(password) ? password : passwordEncoder.encode(password));
+			existingUser.setPassword(passwordEncoder.encode(password));
 		}
 
 		return this.userDao.saveUser(existingUser);
 	}
 
-	private boolean isPasswordEncoded(String password) {
-		return password != null
-				&& (password.startsWith("$2a$") || password.startsWith("$2b$") || password.startsWith("$2y$"));
-	}
 }
