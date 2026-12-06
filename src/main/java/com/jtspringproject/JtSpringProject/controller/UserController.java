@@ -6,13 +6,11 @@ import com.jtspringproject.JtSpringProject.models.User;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
@@ -83,7 +81,16 @@ public class UserController {
 	}
 
 	@PostMapping("newuserregister")
-	public ModelAndView registerNewUser(@ModelAttribute User user) {
+	public ModelAndView registerNewUser(@RequestParam String username, @RequestParam String email,
+			@RequestParam String password, @RequestParam(defaultValue = "") String address) {
+		if (!username.matches("[A-Za-z0-9_.-]{3,64}") || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || email.length() > 254 || password.length() < 12 || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72 || address.length() > 255) {
+			return new ModelAndView("register", "msg", "Enter valid account details and a password of at least 12 characters (maximum 72 UTF-8 bytes).");
+		}
+		User user = new User();
+		user.setUsername(username);
+		user.setEmail(email);
+		user.setPassword(password);
+		user.setAddress(address);
 		boolean exists = this.userService.checkUserExists(user.getUsername());
 
 		if (!exists) {
@@ -92,7 +99,7 @@ public class UserController {
 			return new ModelAndView("userLogin");
 		} else {
 			ModelAndView mView = new ModelAndView("register");
-			mView.addObject("msg", user.getUsername() + " is taken. Please choose a different username.");
+			mView.addObject("msg", "Username is taken. Please choose a different username.");
 			return mView;
 		}
 	}
@@ -117,25 +124,13 @@ public class UserController {
 	}
 
 	@PostMapping("/updateuser")
-	public String updateUserProfile(@RequestParam("userid") int userid,
-			@RequestParam("username") String username,
+	public String updateUserProfile(@RequestParam("username") String username,
 			@RequestParam("email") String email,
 			@RequestParam("password") String password,
 			@RequestParam("address") String address) {
-		User updatedUser = this.userService.updateUserProfile(userid, username, email, password, address);
-		if (updatedUser != null) {
-			refreshAuthenticatedPrincipal(username);
-		}
+		this.userService.updateUserProfile(SecurityContextHolder.getContext().getAuthentication().getName(), username, email, password, address);
 		return "redirect:/";
 	}
 
-	private void refreshAuthenticatedPrincipal(String username) {
-		Authentication currentAuthentication = SecurityContextHolder.getContext().getAuthentication();
-		Authentication newAuthentication = new UsernamePasswordAuthenticationToken(
-				username,
-				currentAuthentication.getCredentials(),
-				currentAuthentication.getAuthorities());
-		SecurityContextHolder.getContext().setAuthentication(newAuthentication);
-	}
 
 }
