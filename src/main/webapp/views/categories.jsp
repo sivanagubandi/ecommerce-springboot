@@ -101,7 +101,7 @@
 				<c:forEach var="category" items="${categories }">
 				<tr>
 					<td>${category.id }</td>
-					<td>${category.name }</td>
+					<td><c:out value='${category.name}'/></td>
 
 					<td>
 						<form action="categories/delete" method="post">
@@ -121,7 +121,7 @@
 							<!-- Button trigger modal -->
 							<button type="button" class="btn btn-warning" data-toggle="modal"
 								data-target="#exampleModalCenter2"
-								onclick="document.getElementById('categoryname').value =  '${category.name }'; document.getElementById('categoryid').value =  '${category.id}'; ">Update
+								onclick="document.getElementById('categoryname').value =  '<c:out value='${category.name}'/>'; document.getElementById('categoryid').value =  '${category.id}'; ">Update
 							</button>
 
 							<!-- Modal -->
