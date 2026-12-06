@@ -35,7 +35,7 @@
         </button>
 		
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <h4>Welcome ${ username } </h4>
+        <h4>Welcome <c:out value='${username}'/> </h4>
             <ul class="navbar-nav mr-auto"></ul>
             <ul class="navbar-nav">
                 <li class="nav-item active">
@@ -89,12 +89,12 @@
       <c:forEach var="product" items="${products}">
         <div class="col-md-3">
           <div class="card mb-4">
-            <img class="card-img-top" src="${product.image}" alt="Product 1">
+            <img class="card-img-top" src="<c:out value='${product.image}'/>" alt="Product 1">
             <div class="card-body">
-             <b> <h4 class="card-title">${product.name}</h4></b>
-              <h5 class="card-text">Category: ${product.category.name}</h5>
+             <b> <h4 class="card-title"><c:out value='${product.name}'/></h4></b>
+              <h5 class="card-text">Category: <c:out value='${product.category.name}'/></h5>
               <h5 class="card-text">Price: ${product.price}</h5>
-              <p class="card-text">Description: ${product.description}</p>
+              <p class="card-text">Description: <c:out value='${product.description}'/></p>
               <a href="#" class="btn btn-primary">Add to Cart</a>
             </div>
           </div>
