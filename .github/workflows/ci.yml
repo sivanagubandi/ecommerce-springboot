@@ -47,6 +47,42 @@ jobs:
         with:
           name: test-reports
           path: target/surefire-reports/
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ecommjava
+          POSTGRES_USER: ecommerce
+          POSTGRES_PASSWORD: ci-db-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ecommerce -d ecommjava"
+          --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      DB_DRIVER: org.postgresql.Driver
+      DB_DIALECT: org.hibernate.dialect.PostgreSQL10Dialect
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/ecommjava
+      DB_USERNAME: ecommerce
+      DB_PASSWORD: ci-db-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - run: mvn -B -ntp clean verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-test-reports
+          path: target/surefire-reports/
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 25
