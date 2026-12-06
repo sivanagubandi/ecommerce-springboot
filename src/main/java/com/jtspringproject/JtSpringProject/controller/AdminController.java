@@ -3,7 +3,6 @@ package com.jtspringproject.JtSpringProject.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -182,24 +181,13 @@ public class AdminController {
 	}
 
 	@PostMapping("updateuser")
-	public String updateUserProfile(@RequestParam("userid") int userid, @RequestParam("username") String username,
+	public String updateUserProfile(@RequestParam("username") String username,
 			@RequestParam("email") String email, @RequestParam("password") String password,
 			@RequestParam("address") String address) {
-		User updatedUser = this.userService.updateUserProfile(userid, username, email, password, address);
-		if (updatedUser != null) {
-			refreshAuthenticatedPrincipal(username);
-		}
+		this.userService.updateUserProfile(SecurityContextHolder.getContext().getAuthentication().getName(), username, email, password, address);
 		return "redirect:index";
 	}
 
-	private void refreshAuthenticatedPrincipal(String username) {
-		Authentication currentAuthentication = SecurityContextHolder.getContext().getAuthentication();
-		Authentication newAuthentication = new UsernamePasswordAuthenticationToken(
-				username,
-				currentAuthentication.getCredentials(),
-				currentAuthentication.getAuthorities());
-		SecurityContextHolder.getContext().setAuthentication(newAuthentication);
-	}
 
 	private Product buildProduct(String name, int categoryId, int price, int weight, int quantity,
 			String description, String productImage) {
