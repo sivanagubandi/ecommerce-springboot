@@ -58,6 +58,7 @@ public class SecurityConfiguration {
 		SecurityFilterChain userFilterChain(HttpSecurity http) throws Exception {
 			http.authorizeHttpRequests(requests -> requests
 					.antMatchers("/login", "/register", "/newuserregister").permitAll()
+					.antMatchers("/403").authenticated()
 					.antMatchers("/**").hasRole("USER"))
 					.formLogin(login -> login
 							.loginPage("/login")
