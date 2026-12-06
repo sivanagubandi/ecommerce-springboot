@@ -110,3 +110,50 @@ jobs:
         run: docker compose logs --no-color
       - if: always()
         run: docker compose down -v
+  postgres-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose -f compose.postgres.yml up --build -d
+      - name: Verify PostgreSQL-backed JSP rendering
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8080/login -o login.html; then
+              grep -q 'userloginvalidate' login.html
+              curl -fsS http://127.0.0.1:8080/register | grep -q 'newuserregister'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - if: always()
+        run: docker compose -f compose.postgres.yml logs --no-color
+      - if: always()
+        run: docker compose -f compose.postgres.yml down -v
+  vulnerability-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - run: mvn -B -ntp dependency:tree -DoutputFile=dependency-tree.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-tree
+          path: dependency-tree.txt
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
