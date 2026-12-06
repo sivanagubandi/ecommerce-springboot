@@ -31,3 +31,16 @@ Use a JDBC URL with the TLS options required by your database provider. The data
 ## Account security
 
 Register a new account with a unique username and a password of at least 12 characters and at most 72 UTF-8 bytes. To provision an administrator, a trusted database operator must explicitly promote a verified account to ROLE_ADMIN using the database administration interface. Never expose database administration publicly. Existing plaintext-password accounts are rejected; reset them securely or recreate demo accounts. Removing seed credentials does not remove existing database rows or Git history. Profile usernames are immutable; logout uses POST with CSRF protection. Security and runtime tests remain required before public deployment.
+
+## Docker Compose (local development)
+
+Install Docker Desktop with Compose v2. Copy .env.example to .env (PowerShell: Copy-Item .env.example .env). Fill both password fields with distinct strong passwords. Then run:
+
+```sh
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+docker compose logs -f app
+```
+
+Open http://localhost:8080/login (or APP_PORT). Register a new account; no default accounts are seeded. Stop with docker compose down; do not use down -v unless you intend to erase the database. MySQL initialization credentials apply only to a fresh volume; changing .env does not rotate existing database users. Compose binds the app to loopback and disables database TLS only for local development. For cloud deployment build the Dockerfile and supply PORT, DB_URL (provider-required TLS), DB_USERNAME and DB_PASSWORD externally. The Docker build skips test execution; full verification remains pending. Checkout is review-only and the cart is session-scoped.
