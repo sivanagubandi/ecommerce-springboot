@@ -55,9 +55,12 @@ public class userService {
 		}
 
 		if (!existingUser.getUsername().equals(username)) {
-			throw new IllegalArgumentException("Username cannot be changed.");
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Username cannot be changed.");
 		}
-		existingUser.setEmail(email);
+		if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || address == null || address.length() > 255 || (password != null && !password.trim().isEmpty() && (password.length() < 12 || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72))) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid profile details");
+        }
+        existingUser.setEmail(email);
 		existingUser.setAddress(address);
 
 		if (password != null && !password.trim().isEmpty()) {
