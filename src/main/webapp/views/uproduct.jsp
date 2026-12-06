@@ -72,14 +72,14 @@
                     						${product.id}
                     					</td>
                     					<td>
-                    						${product.name }
+                    						<c:out value='${product.name}'/>
                     					</td>
                     					<td>
-                    						${product.category.name}
+                    						<c:out value='${product.category.name}'/>
 
                     					</td>
 
-                    					<td><img src="${product.image}"
+                    					<td><img src="<c:out value='${product.image}'/>"
                     						height="100px" width="100px"></td>
                     					<td>
                     						${product.quantity }
@@ -91,7 +91,7 @@
                     						${product.weight }
                     					</td>
                     					<td>
-                    						${product.description }
+                    						<c:out value='${product.description}'/>
                     					</td>
 
 
