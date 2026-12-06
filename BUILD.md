@@ -27,3 +27,7 @@ Create an empty MySQL 8 database named ecommjava (or use the database provisione
 | HIBERNATE_DDL_AUTO | update (development; prefer validate with managed migrations in production) |
 
 Use a JDBC URL with the TLS options required by your database provider. The database must already exist. The SQL seed file is not automatically executed; do not import its insecure default accounts into a public deployment. Rotate any previously committed database credentials if real; removing them from this branch does not erase Git history.
+
+## Account security
+
+Register a new account with a unique username and a password of at least 12 characters and at most 72 UTF-8 bytes. To provision an administrator, a trusted database operator must explicitly promote a verified account to ROLE_ADMIN using the database administration interface. Never expose database administration publicly. Existing plaintext-password accounts are rejected; reset them securely or recreate demo accounts. Removing seed credentials does not remove existing database rows or Git history. Profile usernames are immutable; logout uses POST with CSRF protection. Security and runtime tests remain required before public deployment.
