@@ -40,3 +40,10 @@ target
 secrets.yml
 .gradletasknamecache
 .sts4-cache
+
+# Local credentials and compiled artifacts
+.env
+.env.*
+!.env.example
+*.class
+*.war
