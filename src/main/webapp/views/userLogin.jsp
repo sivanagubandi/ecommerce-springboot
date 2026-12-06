@@ -66,7 +66,7 @@
                     <input type="password" class="form-control form-control-lg" placeholder="Password*" required name="password" id="password">
                 </div>
             </div>
-            <span>Don't have an account? <a class="linkControl" href="/register">Register here</a></span> <br><br>
+            <span><a href="/admin/login">Administrator login</a><br>Don't have an account? <a class="linkControl" href="/register">Register here</a></span> <br><br>
             <input type="submit" value="Login" class="btn btn-primary btn-block">
             <h3 class="text-center text-danger mt-3">${msg}</h3>
         </form>
