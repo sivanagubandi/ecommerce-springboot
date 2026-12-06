@@ -1,6 +1,6 @@
 package com.jtspringproject.JtSpringProject.models;
 
-import jakarta.persistence.*;
+import javax.persistence.*;
 
 @Entity
 @Table(name = "CART_PRODUCT")

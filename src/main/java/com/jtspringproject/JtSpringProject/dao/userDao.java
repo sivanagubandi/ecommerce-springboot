@@ -2,7 +2,7 @@ package com.jtspringproject.JtSpringProject.dao;
 
 import java.util.List;
 
-import jakarta.persistence.NoResultException;
+import javax.persistence.NoResultException;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
