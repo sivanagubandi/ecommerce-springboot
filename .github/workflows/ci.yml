@@ -153,10 +153,18 @@ jobs:
           name: dependency-tree
           path: dependency-tree.txt
       - run: mvn -B -ntp package -DskipTests
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
-          scan-ref: target/JtSpringProject-0.0.1-SNAPSHOT.war
+          scan-ref: target
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: '1'
+          cache: 'false'
+          format: json
+          output: trivy-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vulnerability-report
+          path: trivy-results.json
