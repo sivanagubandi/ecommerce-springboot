@@ -35,16 +35,11 @@ public class UserController {
 		return "register";
 	}
 
-	@GetMapping("/buy")
-	public String buy() {
-		return "buy";
-	}
-
 	@GetMapping("/login")
 	public ModelAndView userLogin(@RequestParam(required = false) String error) {
 		ModelAndView mv = new ModelAndView("userLogin");
 		if ("true".equals(error)) {
-			mv.addObject("msg", "Please enter correct email and password");
+			mv.addObject("msg", "Please enter correct username and password");
 		}
 		return mv;
 	}
@@ -96,7 +91,7 @@ public class UserController {
 		if (!exists) {
 			user.setRole("ROLE_NORMAL");
 			this.userService.addUser(user);
-			return new ModelAndView("userLogin");
+			return new ModelAndView("redirect:/login");
 		} else {
 			ModelAndView mView = new ModelAndView("register");
 			mView.addObject("msg", "Username is taken. Please choose a different username.");
