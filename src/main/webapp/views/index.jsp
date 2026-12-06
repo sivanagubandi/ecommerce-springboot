@@ -39,10 +39,10 @@
             <ul class="navbar-nav mr-auto"></ul>
             <ul class="navbar-nav">
                 <li class="nav-item active">
-                    <a class="nav-link" th:href="@{/}" href="#">CART</a>
+                    <a class="nav-link" href="/cart">CART</a>
                 </li>
                  <li class="nav-item active">
-                    <a class="nav-link" href="profileDisplay" >Profile</a>
+                    <a class="nav-link" href="/profileDisplay" >Profile</a>
                 </li>
                 <li class="nav-item active">
                     <form method="post" action="/logout"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/><button type="submit" class="btn btn-link nav-link">Logout</button></form>
@@ -95,7 +95,7 @@
               <h5 class="card-text">Category: <c:out value='${product.category.name}'/></h5>
               <h5 class="card-text">Price: ${product.price}</h5>
               <p class="card-text">Description: <c:out value='${product.description}'/></p>
-              <a href="#" class="btn btn-primary">Add to Cart</a>
+              <form method="post" action="/cart/add"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/><input type="hidden" name="id" value="${product.id}"/><button class="btn btn-primary" type="submit">Add to Cart</button></form>
             </div>
           </div>
         </div> </c:forEach>
