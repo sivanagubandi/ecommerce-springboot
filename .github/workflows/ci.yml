@@ -1,9 +1,9 @@
 name: Build and test
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'fix/**', 'feature/nexacart-platform']
   push:
-    branches: [main, 'fix/**']
+    branches: [main, 'fix/**', 'feature/nexacart-platform']
 permissions:
   contents: read
 jobs:
