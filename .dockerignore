@@ -1,0 +1,11 @@
+.git
+.github
+target
+**/*.class
+.idea
+.vscode
+.env
+.env.*
+!.env.example
+*.log
+secrets.yml

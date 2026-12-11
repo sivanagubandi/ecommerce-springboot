@@ -33,7 +33,7 @@
 				<ul class="navbar-nav">
 					<li class="nav-item active"><a class="nav-link" href="Dashboard">Home
 							Page</a></li>
-					<li class="nav-item active"><a class="nav-link" href="logout">Logout</a>
+					<li class="nav-item active"><form method="post" action="/admin/logout"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/><button type="submit" class="btn btn-link nav-link">Logout</button></form>
 					</li>
 
 				</ul>
@@ -70,14 +70,14 @@
 						${product.id}
 					</td>
 					<td>
-						${product.name }
+						<c:out value='${product.name}'/>
 					</td>
 					<td>
-						${product.category.name}
+						<c:out value='${product.category.name}'/>
 
 					</td>
 
-					<td><img src="${product.image}"
+					<td><img src="<c:out value='${product.image}'/>"
 						height="100px" width="100px"></td>
 					<td>
 						${product.quantity }
@@ -89,7 +89,7 @@
 						${product.weight }
 					</td>
 					<td>
-						${product.description }
+						<c:out value='${product.description}'/>
 					</td>
 
 					<td>

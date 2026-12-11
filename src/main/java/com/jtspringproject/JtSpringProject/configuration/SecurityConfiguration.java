@@ -41,8 +41,7 @@ public class SecurityConfiguration {
 								response.sendRedirect("/admin/login?error=true");
 							}))
 
-					// Keep GET logout to remain compatible with existing logout anchor links.
-					.logout(logout -> logout.logoutRequestMatcher(new AntPathRequestMatcher("/admin/logout", "GET"))
+										.logout(logout -> logout.logoutRequestMatcher(new AntPathRequestMatcher("/admin/logout", "POST"))
 							.logoutSuccessUrl("/admin/login")
 							.deleteCookies("JSESSIONID"))
 					.exceptionHandling(exception -> exception
@@ -59,6 +58,7 @@ public class SecurityConfiguration {
 		SecurityFilterChain userFilterChain(HttpSecurity http) throws Exception {
 			http.authorizeHttpRequests(requests -> requests
 					.antMatchers("/login", "/register", "/newuserregister").permitAll()
+					.antMatchers("/403").authenticated()
 					.antMatchers("/**").hasRole("USER"))
 					.formLogin(login -> login
 							.loginPage("/login")
@@ -70,8 +70,7 @@ public class SecurityConfiguration {
 								response.sendRedirect("/login?error=true");
 							}))
 
-					// Keep GET logout to remain compatible with existing logout anchor links.
-					.logout(logout -> logout.logoutRequestMatcher(new AntPathRequestMatcher("/logout", "GET"))
+										.logout(logout -> logout.logoutRequestMatcher(new AntPathRequestMatcher("/logout", "POST"))
 							.logoutSuccessUrl("/login")
 							.deleteCookies("JSESSIONID"))
 					.exceptionHandling(exception -> exception
@@ -84,7 +83,7 @@ public class SecurityConfiguration {
 	UserDetailsService userDetailsService() {
 		return username -> {
 			User user = userService.getUserByUsername(username);
-			if (user == null) {
+			if (user == null || user.getPassword() == null || !user.getPassword().matches("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}") || !("ROLE_ADMIN".equals(user.getRole()) || "ROLE_NORMAL".equals(user.getRole()) || "ROLE_USER".equals(user.getRole()))) {
 				throw new UsernameNotFoundException("User with username " + username + " not found.");
 			}
 			String role = "ROLE_ADMIN".equals(user.getRole()) ? "ADMIN" : "USER";

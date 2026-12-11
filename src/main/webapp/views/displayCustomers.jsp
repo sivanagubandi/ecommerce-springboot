@@ -36,7 +36,7 @@
 				<ul class="navbar-nav">
 					<li class="nav-item active"><a class="nav-link" href="Dashboard">Home
 							Page</a></li>
-					<li class="nav-item active"><a class="nav-link" href="logout">Logout</a>
+					<li class="nav-item active"><form method="post" action="/admin/logout"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/><button type="submit" class="btn btn-link nav-link">Logout</button></form>
 					</li>
 
 				</ul>
@@ -60,14 +60,14 @@
 				<c:forEach var="customer" items="${customers }">
 				<tr>
 					<td>
-						${customer.username}
+						<c:out value='${customer.username}'/>
 					</td>
 					<td>
-					    ${customer.email}
+					    <c:out value='${customer.email}'/>
 						
 					</td>
 					<td>
-					    ${customer.address}
+					    <c:out value='${customer.address}'/>
 						
 				    </td>
 					</tr>

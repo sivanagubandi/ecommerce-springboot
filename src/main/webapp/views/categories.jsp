@@ -37,7 +37,7 @@
 				<ul class="navbar-nav">
 					<li class="nav-item active"><a class="nav-link" href="Dashboard">Home
 							Page</a></li>
-					<li class="nav-item active"><a class="nav-link" href="logout">Logout</a>
+					<li class="nav-item active"><form method="post" action="/admin/logout"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/><button type="submit" class="btn btn-link nav-link">Logout</button></form>
 					</li>
 
 				</ul>
@@ -101,7 +101,7 @@
 				<c:forEach var="category" items="${categories }">
 				<tr>
 					<td>${category.id }</td>
-					<td>${category.name }</td>
+					<td><c:out value='${category.name}'/></td>
 
 					<td>
 						<form action="categories/delete" method="post">
@@ -121,7 +121,7 @@
 							<!-- Button trigger modal -->
 							<button type="button" class="btn btn-warning" data-toggle="modal"
 								data-target="#exampleModalCenter2"
-								onclick="document.getElementById('categoryname').value =  '${category.name }'; document.getElementById('categoryid').value =  '${category.id}'; ">Update
+								data-category-name="<c:out value='${category.name}'/>" data-category-id="${category.id}" onclick="document.getElementById('categoryname').value = this.dataset.categoryName; document.getElementById('categoryid').value = this.dataset.categoryId;">Update
 							</button>
 
 							<!-- Modal -->

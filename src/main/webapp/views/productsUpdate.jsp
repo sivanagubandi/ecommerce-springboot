@@ -36,9 +36,8 @@
 				<ul class="navbar-nav mr-auto"></ul>
 				<ul class="navbar-nav">
 					<li class="nav-item active"><a class="nav-link"
-						href="/dashboard" >Home Page</a></li>
-					<li class="nav-item active"><a class="nav-link"
-						href="/logout" >Logout</a></li>
+						href="/admin/" >Home Page</a></li>
+					<li class="nav-item active"><form method="post" action="/admin/logout"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/><button type="submit" class="btn btn-link nav-link">Logout</button></form></li>
 				</ul>
 
 			</div>
@@ -59,7 +58,7 @@
 					</div>
 					<div class="form-group">
 						<label for="name">Name</label> 
-						<input type="text" class="form-control border border-success" required name="name" value="${product.name }" placeholder="Enter name">
+						<input type="text" class="form-control border border-success" required name="name" value="<c:out value='${product.name}'/>" placeholder="Enter name">
 					</div>
 					
 					<div class="form-group">
@@ -68,7 +67,7 @@
 						<select class="form-control border border-success" name="categoryid" readonly>
 							<option selected>Select a Category</option>
                             							<c:forEach var="category" items="${categories}">
-                            								<option value="${category.id}">${category.name}</option>
+                            								<option value="${category.id}"><c:out value='${category.name}'/></option>
                             							</c:forEach>
 						</select>
 					</div>
@@ -91,15 +90,15 @@
 				<div class="col-sm-5">
 				<div class="form-group">
 						<label for="description">Product Description</label>
-					<textarea class="form-control border border-success" rows="4" name="description" placeholder="Product Details">${product.description}</textarea>
+					<textarea class="form-control border border-success" rows="4" name="description" placeholder="Product Details"><c:out value='${product.description}'/></textarea>
 					</div>
 					<p>Product Image</p>
 					<div class="form-group">
 						<label for="productImage">Image Link</label>
-						<input type="text" class="form-control border border-success" id="productImage" name="productImage" value="${product.image}" required>
+						<input type="text" class="form-control border border-success" id="productImage" name="productImage" value="<c:out value='${product.image}'/>" required>
 					</div>
 					<div class="form-group">
-						<img src="${product.image}" id="imgPreview" height="100px" width="100px"
+						<img src="<c:out value='${product.image}'/>" id="imgPreview" height="100px" width="100px"
 							style="margin-top: 20px" alt=" ">
 					</div>
 					<input type="hidden" name="imgName">

@@ -3,7 +3,6 @@ package com.jtspringproject.JtSpringProject.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -44,7 +43,7 @@ public class AdminController {
 	public String index(Model model) {
 		String username = SecurityContextHolder.getContext().getAuthentication().getName();
 		model.addAttribute("username", username);
-		return "index";
+		return "redirect:/admin/";
 	}
 
 	@GetMapping("login")
@@ -75,7 +74,7 @@ public class AdminController {
 	@PostMapping("/categories")
 	public String addCategory(@RequestParam("categoryname") String categoryName) {
 		this.categoryService.addCategory(categoryName);
-		return "redirect:categories";
+		return REDIRECT_ADMIN_CATEGORIES;
 	}
 
 	@PostMapping("categories/delete")
@@ -128,6 +127,7 @@ public class AdminController {
 
 		ModelAndView mView = new ModelAndView("productsUpdate");
 		Product product = this.productService.getProduct(id);
+		if (product == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
 		List<Category> categories = this.categoryService.getCategories();
 
 		mView.addObject(VIEW_CATEGORIES, categories);
@@ -153,7 +153,7 @@ public class AdminController {
 
 	@PostMapping("products")
 	public String redirectProductsPost() {
-		return REDIRECT_ADMIN_CATEGORIES;
+		return REDIRECT_ADMIN_PRODUCTS;
 	}
 
 	@GetMapping("customers")
@@ -182,28 +182,19 @@ public class AdminController {
 	}
 
 	@PostMapping("updateuser")
-	public String updateUserProfile(@RequestParam("userid") int userid, @RequestParam("username") String username,
+	public String updateUserProfile(@RequestParam("username") String username,
 			@RequestParam("email") String email, @RequestParam("password") String password,
 			@RequestParam("address") String address) {
-		User updatedUser = this.userService.updateUserProfile(userid, username, email, password, address);
-		if (updatedUser != null) {
-			refreshAuthenticatedPrincipal(username);
-		}
+		this.userService.updateUserProfile(SecurityContextHolder.getContext().getAuthentication().getName(), username, email, password, address);
 		return "redirect:index";
 	}
 
-	private void refreshAuthenticatedPrincipal(String username) {
-		Authentication currentAuthentication = SecurityContextHolder.getContext().getAuthentication();
-		Authentication newAuthentication = new UsernamePasswordAuthenticationToken(
-				username,
-				currentAuthentication.getCredentials(),
-				currentAuthentication.getAuthorities());
-		SecurityContextHolder.getContext().setAuthentication(newAuthentication);
-	}
 
 	private Product buildProduct(String name, int categoryId, int price, int weight, int quantity,
 			String description, String productImage) {
+		if (name.trim().isEmpty() || name.length() > 255 || price < 0 || weight < 0 || quantity < 0 || description.length() > 255 || productImage.length() > 255 || !(productImage.startsWith("https://") || productImage.startsWith("http://"))) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid product details");
 		Category category = this.categoryService.getCategory(categoryId);
+		if (category == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Unknown category");
 		Product product = new Product();
 		product.setName(name);
 		product.setCategory(category);

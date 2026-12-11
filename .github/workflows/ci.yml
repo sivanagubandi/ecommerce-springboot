@@ -1,0 +1,170 @@
+name: Build and test
+on:
+  pull_request:
+    branches: [main, 'fix/**', 'feature/nexacart-platform']
+  push:
+    branches: [main, 'fix/**', 'feature/nexacart-platform']
+permissions:
+  contents: read
+jobs:
+  maven:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: ecommjava
+          MYSQL_USER: ecommerce
+          MYSQL_PASSWORD: ci-db-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysql -h 127.0.0.1 -u ecommerce -pci-db-only ecommjava -e 'SELECT 1'"
+          --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/ecommjava?sslMode=DISABLED&allowPublicKeyRetrieval=true
+      DB_USERNAME: ecommerce
+      DB_PASSWORD: ci-db-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B -ntp clean verify
+      - name: Verify JSP packaging
+        run: |
+          jar tf target/JtSpringProject-0.0.1-SNAPSHOT.war > war-files.txt
+          grep -Fx 'views/index.jsp' war-files.txt
+          grep -Fx 'views/buy.jsp' war-files.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ecommjava
+          POSTGRES_USER: ecommerce
+          POSTGRES_PASSWORD: ci-db-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ecommerce -d ecommjava"
+          --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      DB_DRIVER: org.postgresql.Driver
+      DB_DIALECT: org.hibernate.dialect.PostgreSQL10Dialect
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/ecommjava
+      DB_USERNAME: ecommerce
+      DB_PASSWORD: ci-db-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B -ntp clean verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-test-reports
+          path: target/surefire-reports/
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DB_PASSWORD: ci-db-only
+      MYSQL_ROOT_PASSWORD: ci-root-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d
+      - name: Verify JSP pages render
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8080/login -o login.html; then
+              grep -q 'userloginvalidate' login.html
+              curl -fsS http://127.0.0.1:8080/register | grep -q 'newuserregister'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - if: always()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v
+  postgres-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DB_PASSWORD: ci-db-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose -f compose.postgres.yml up --build -d
+      - name: Verify PostgreSQL-backed JSP rendering
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8080/login -o login.html; then
+              grep -q 'userloginvalidate' login.html
+              curl -fsS http://127.0.0.1:8080/register | grep -q 'newuserregister'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - if: always()
+        run: docker compose -f compose.postgres.yml logs --no-color
+      - if: always()
+        run: docker compose -f compose.postgres.yml down -v
+  vulnerability-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B -ntp dependency:tree -DoutputFile=dependency-tree.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-tree
+          path: dependency-tree.txt
+      - run: mvn -B -ntp package -DskipTests
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: target
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          cache: 'false'
+          format: json
+          output: trivy-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vulnerability-report
+          path: trivy-results.json

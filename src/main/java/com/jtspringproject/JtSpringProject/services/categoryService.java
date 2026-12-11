@@ -16,7 +16,7 @@ public class categoryService {
 	}
 
 	public Category addCategory(String name) {
-		return this.categoryDao.addCategory(name);
+		return this.categoryDao.addCategory(validateName(name));
 	}
 
 	public List<Category> getCategories() {
@@ -28,7 +28,16 @@ public class categoryService {
 	}
 
 	public Category updateCategory(int id, String name) {
-		return this.categoryDao.updateCategory(id, name);
+		Category updated = this.categoryDao.updateCategory(id, validateName(name));
+		if (updated == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Category not found");
+		return updated;
+	}
+
+	private String validateName(String name) {
+		if (name == null || name.trim().isEmpty() || name.trim().length() > 255) {
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid category name");
+		}
+		return name.trim();
 	}
 
 	public Category getCategory(int id) {
