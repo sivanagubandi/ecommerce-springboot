@@ -43,3 +43,40 @@ Data: preserve existing customer/category/product IDs and sequence. Inspect live
 8. Backup Aiven, rehearse additive migrations on disposable DB, review PR into repair branch, deploy only after explicit approval and green checks. Keep existing URL, environment variables and database; rollback plan must account for schema compatibility. Main remains untouched.
 
 No live deployment or data migration in Phase 1. Existing live service is an unsupported-framework synthetic-data demo, not production-ready. Resume claims must match implemented and verified functionality.
+
+## Phase 1 follow-up static review
+Reviewed remaining Java application/configuration/entities/services, remaining JSP form/link/escaping expressions, all Java test classes, Dockerfile, Render configuration, legacy Jenkins pipeline and seed SQL. JSP review is static, not browser execution.
+| ID | Priority | Evidence | Acceptance criterion |
+|---|---|---|---|
+| NC-017 | P1 | productsAdd.jsp renders category.name unescaped in option text | Escape all untrusted text; stored XSS regression test |
+| NC-018 | P1 | productsUpdate.jsp selects placeholder rather than current category; readonly on select is ineffective | Current category preselected; unchanged edit succeeds |
+| NC-019 | P2 | productsAdd/Update forms require min=1 for quantity/price/weight but backend permits zero | Consistent validation, zero stock editable |
+| NC-020 | P2 | index.jsp suppresses browser zoom; product images lack meaningful alt/fallback; old CDN assets | Accessible responsive layout and robust image fallback |
+| NC-021 | P1 | userService profile reads and saves in separate DAO transactions; password change lacks current-password verification | Atomic profile updates and reauthentication for sensitive changes |
+| NC-022 | P2 | CartController silently skips deleted products in session map | Explicit unavailable-item handling and safe removal |
+| NC-023 | P2 | Legacy Jenkins pipeline points to another repository and deploy is echo only; seed SQL is MySQL-only, non-idempotent | Remove or document obsolete pipeline; safe repeatable demo seed |
+| NC-024 | P1 | Product, Category, Cart and User mappings lack several non-null/check constraints; seed uses auto_increment while entity IDs use AUTO | Verify physical schema and sequence compatibility; additive constraints after data checks |
+| NC-025 | P2 | Login/register JSP message expressions are raw EL; current controller messages are constants | Consistent escaped output; no confirmed exploit from these messages |
+| NC-026 | P1 | CartControllerTest asserts session isolation, not customer persistence; DatabasePersistenceTest covers accounts only | Add real DB cart and CRUD regression tests |
+| NC-027 | P2 | Docker uses mutable base image tags; Trivy scans target filesystem only | Pin reproducible base versions/digests and scan final runtime image |
+CI trigger gap NC-014 addressed on feature branch only in d6c2102af912f232486615b41f10923e1f1056c1. Baseline run 48809982612 (https://github.com/sivanagubandi/ecommerce-springboot/actions/runs/48809982612) observed in progress with all five jobs started. Do not mark tests or scan passed until final results inspected. No runtime code changed.
+
+## Live verification checklist (pending user assistance)
+Use synthetic account only; do not share passwords, tokens, connection strings, personal data or customer rows. No destructive operations on live DB.
+Run read-only metadata queries in Aiven defaultdb:
+```sql
+SELECT table_name,column_name,data_type,is_nullable,column_default
+FROM information_schema.columns
+WHERE table_schema='public'
+ORDER BY table_name,ordinal_position;
+
+SELECT c.conrelid::regclass AS table_name,c.conname,pg_get_constraintdef(c.oid) AS definition
+FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
+WHERE n.nspname='public' ORDER BY 1,2;
+
+SELECT sequencename,last_value FROM pg_sequences WHERE schemaname='public';
+
+SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public' ORDER BY tablename,indexname;
+```
+Browser: incognito, synthetic customer login, browse catalogue, note missing images, add two products, update quantity, remove one, checkout review, logout/relogin (known cart loss), profile display, mobile width. Separately use existing demo admin account to inspect dashboard, category/product lists, edit form preselection without submitting, customer list and logout. Do not delete products or customers; avoid creating orders or entering real data. Record expected vs actual and screenshots with sensitive details redacted.
+Phase 1 closure requires final baseline results, scan scope review, live schema evidence and browser observations. No Phase 2 work authorized by this audit.
