@@ -27,9 +27,18 @@ public class productService {
 		return this.productDao.getProduct(id);
 	}
 
+	@org.springframework.transaction.annotation.Transactional
 	public Product updateProduct(int id, Product product) {
-		product.setId(id);
-		return this.productDao.updateProduct(product);
+		Product existing = this.productDao.getProduct(id);
+		if (existing == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Product not found");
+		existing.setName(product.getName());
+		existing.setCategory(product.getCategory());
+		existing.setDescription(product.getDescription());
+		existing.setPrice(product.getPrice());
+		existing.setImage(product.getImage());
+		existing.setWeight(product.getWeight());
+		existing.setQuantity(product.getQuantity());
+		return existing;
 	}
 
 	public boolean deleteProduct(int id) {
