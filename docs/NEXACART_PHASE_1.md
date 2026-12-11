@@ -80,3 +80,8 @@ SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public' OR
 ```
 Browser: incognito, synthetic customer login, browse catalogue, note missing images, add two products, update quantity, remove one, checkout review, logout/relogin (known cart loss), profile display, mobile width. Separately use existing demo admin account to inspect dashboard, category/product lists, edit form preselection without submitting, customer list and logout. Do not delete products or customers; avoid creating orders or entering real data. Record expected vs actual and screenshots with sensitive details redacted.
 Phase 1 closure requires final baseline results, scan scope review, live schema evidence and browser observations. No Phase 2 work authorized by this audit.
+
+## Phase 1 development sign-off — 2026-12-11
+Baseline workflow 48809982612: all five jobs completed successfully (maven, postgres, docker, postgres-container, vulnerability-scan). Scan scope remains limited to target filesystem; not proof of security.
+User reports inspecting all 14 live features. Passed: customer login/registration, add cart, update quantity, remove cart, checkout review (not order placement), logout/account switching. Failed: product display/images, cart persistence, profile, admin dashboard, category management, product edit, customer management, mobile responsiveness. Exact symptoms beyond known cart/image issues remain to be reproduced.
+Phase 1 accepted for development by user. Live schema inspection deferred but mandatory before schema-changing migrations or deployment; full browser retest in Phase 8. Phase 2 authorized. Preserve live branch, main and database.
